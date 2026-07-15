@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  clerkId       String   @unique
+  email         String   @unique
+  name          String?
+  imageUrl      String?
+  plan          Plan     @default(FREE)
+  stripeCustomerId String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  clients       Client[]
+  proposals     Proposal[]
+}
+
+model Client {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  company   String?
+  phone     String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  proposals Proposal[]
+}
+
+model Proposal {
+  id          String         @id @default(cuid())
+  title       String
+  content     Json
+  status      ProposalStatus @default(DRAFT)
+  totalAmount Decimal        @default(0)
+  validUntil  DateTime?
+  signedAt    DateTime?
+  viewedAt    DateTime?
+  userId      String
+  clientId    String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  client      Client         @relation(fields: [clientId], references: [id])
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+enum Plan {
+  FREE
+  PRO
+  AGENCY
+}
+
+enum ProposalStatus {
+  DRAFT
+  SENT
+  VIEWED
+  SIGNED
+  DECLINED
+  EXPIRED
+}
