@@ -1,56 +1,164 @@
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "./generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
+// ─────────────────────────────────────────
+// USER & AUTH
+// ─────────────────────────────────────────
 
 model User {
-  id            String   @id @default(cuid())
-  clerkId       String   @unique
-  email         String   @unique
-  name          String?
-  imageUrl      String?
-  plan          Plan     @default(FREE)
+  id               String    @id @default(cuid())
+  clerkId          String    @unique
+  email            String    @unique
+  name             String?
+  imageUrl         String?
+  plan             Plan      @default(FREE)
   stripeCustomerId String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
 
-  clients       Client[]
-  proposals     Proposal[]
+  // Usage limits (reset monthly)
+  proposalsUsed    Int       @default(0)
+  aiCallsUsed      Int       @default(0)
+  usageResetAt     DateTime  @default(now())
+
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  clients          Client[]
+  proposals        Proposal[]
+  payments         Payment[]
 }
 
+// ─────────────────────────────────────────
+// CLIENT
+// ─────────────────────────────────────────
+
 model Client {
-  id        String   @id @default(cuid())
+  id        String     @id @default(cuid())
   name      String
   email     String
   company   String?
   phone     String?
+  address   String?
+  currency  String     @default("USD")
+
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
 
   proposals Proposal[]
+
+  @@index([userId])
 }
+
+// ─────────────────────────────────────────
+// PROPOSAL
+// ─────────────────────────────────────────
 
 model Proposal {
   id          String         @id @default(cuid())
   title       String
-  content     Json
+  content     Json           // AI-generated blocks: [{type, heading, body}]
   status      ProposalStatus @default(DRAFT)
-  totalAmount Decimal        @default(0)
+
+  totalAmount Decimal        @default(0) @db.Decimal(10, 2)
+  currency    String         @default("USD")
   validUntil  DateTime?
+
+  // Sharing
+  publicToken String         @unique @default(cuid())
+  shareUrl    String?        // full URL cached after generation
+
+  // Tracking
+  sentAt      DateTime?
+  viewedAt    DateTime?      // first view
+  viewCount   Int            @default(0)
   signedAt    DateTime?
-  viewedAt    DateTime?
+  declinedAt  DateTime?
+
+  // E-signature
+  signature         String?  // base64 canvas image
+  signerName        String?
+  signerIp          String?
+  signerUserAgent   String?
+
+  // AI metadata
+  aiModel     String?        // which Claude model was used
+  aiPromptUsed String?       // the prompt sent to AI (for debugging)
+
   userId      String
   clientId    String
   user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   client      Client         @relation(fields: [clientId], references: [id])
+
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
+
+  payments    Payment[]
+  emailLogs   EmailLog[]
+
+  @@index([userId])
+  @@index([clientId])
+  @@index([publicToken])
+  @@index([status])
 }
+
+// ─────────────────────────────────────────
+// PAYMENT (Stripe)
+// ─────────────────────────────────────────
+
+model Payment {
+  id                  String        @id @default(cuid())
+  amount              Decimal       @db.Decimal(10, 2)
+  currency            String        @default("USD")
+  status              PaymentStatus @default(PENDING)
+
+  stripePaymentIntentId String?     @unique
+  stripeSessionId       String?     @unique
+  stripeInvoiceId       String?
+
+  paidAt              DateTime?
+
+  proposalId          String
+  userId              String
+  proposal            Proposal      @relation(fields: [proposalId], references: [id])
+  user                User          @relation(fields: [userId], references: [id])
+
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@index([proposalId])
+  @@index([stripePaymentIntentId])
+}
+
+// ─────────────────────────────────────────
+// EMAIL LOG
+// ─────────────────────────────────────────
+
+model EmailLog {
+  id           String      @id @default(cuid())
+  type         EmailType
+  to           String
+  subject      String
+  resendId     String?     // Resend message ID for delivery tracking
+  status       String      @default("sent")
+
+  proposalId   String
+  proposal     Proposal    @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+
+  sentAt       DateTime    @default(now())
+
+  @@index([proposalId])
+}
+
+// ─────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────
 
 enum Plan {
   FREE
@@ -65,4 +173,19 @@ enum ProposalStatus {
   SIGNED
   DECLINED
   EXPIRED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum EmailType {
+  PROPOSAL_SENT
+  PROPOSAL_REMINDER
+  PROPOSAL_SIGNED
+  PAYMENT_REQUEST
+  PAYMENT_RECEIVED
 }
