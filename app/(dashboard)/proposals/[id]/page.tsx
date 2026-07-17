@@ -24,7 +24,7 @@ export default async function ProposalDetailPage({
   const content = proposal.content as any;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="w-full max-w-3xl mx-auto space-y-6 pb-20 md:pb-0">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-semibold text-gray-900">

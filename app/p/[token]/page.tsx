@@ -51,7 +51,7 @@ export default async function PublicProposalPage({
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto px-6 py-8 space-y-6">
+      <div className="max-w-3xl mx-auto px-4 md:px-6 py-6 md:py-8 space-y-6">
         {/* Title */}
         <div>
           <h2 className="text-3xl font-semibold text-gray-900">

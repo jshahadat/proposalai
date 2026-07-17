@@ -56,7 +56,7 @@ export default function NewProposalPage() {
 
   if (step === "preview" && proposal) {
     return (
-      <div className="max-w-3xl mx-auto space-y-6">
+      <div className="w-full max-w-3xl mx-auto space-y-6 pb-20 md:pb-0">
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-semibold text-gray-900">
             {proposal.title}
@@ -109,7 +109,7 @@ export default function NewProposalPage() {
   }
 
   return (
-    <div className="max-w-xl mx-auto">
+    <div className="w-full max-w-xl mx-auto pb-20 md:pb-0">
       <div className="mb-6">
         <h2 className="text-2xl font-semibold text-gray-900">New Proposal</h2>
         <p className="text-sm text-gray-500">
