@@ -78,7 +78,7 @@ export default function SignPage() {
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
           <div className="text-5xl mb-4">✅</div>
-          <h2 className="text-2xl font-semibold text-gray-900">
+          <h2 className="text-sm lg:text-2xl font-semibold text-gray-900">
             Proposal Signed!
           </h2>
           <p className="text-gray-500 mt-2">Redirecting you back...</p>
@@ -91,7 +91,7 @@ export default function SignPage() {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
       <div className="bg-white rounded-2xl border border-gray-200 p-8 w-full max-w-lg space-y-6">
         <div>
-          <h2 className="text-2xl font-semibold text-gray-900">
+          <h2 className="text-sm lg:text-2xl font-semibold text-gray-900">
             Sign Proposal
           </h2>
           <p className="text-sm text-gray-500 mt-1">

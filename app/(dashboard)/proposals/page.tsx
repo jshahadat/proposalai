@@ -18,7 +18,9 @@ export default async function ProposalsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-semibold text-gray-900">Proposals</h2>
+        <h2 className="text-sm lg:text-2xl font-semibold text-gray-900">
+          Proposals
+        </h2>
         <Link
           href="/proposals/new"
           className="bg-black text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-800"

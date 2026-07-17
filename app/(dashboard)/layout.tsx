@@ -1,5 +1,6 @@
 import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
+import { LayoutDashboard, FileText, Users } from "lucide-react";
 
 export default function DashboardLayout({
   children,
@@ -53,27 +54,29 @@ export default function DashboardLayout({
       </main>
 
       {/* Mobile Bottom Nav */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-around py-2 z-50">
+      <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-around border-t border-gray-200 bg-white py-2 md:hidden">
         <Link
           href="/dashboard"
-          className="flex flex-col items-center gap-1 px-4 py-1 text-xs text-gray-600"
+          className="flex flex-col items-center gap-1 px-4 py-1 text-xs text-gray-600 transition-colors hover:text-blue-600"
         >
-          <span className="text-lg">📊</span>
-          Dashboard
+          <LayoutDashboard size={20} />
+          <span>Dashboard</span>
         </Link>
+
         <Link
           href="/proposals"
-          className="flex flex-col items-center gap-1 px-4 py-1 text-xs text-gray-600"
+          className="flex flex-col items-center gap-1 px-4 py-1 text-xs text-gray-600 transition-colors hover:text-blue-600"
         >
-          <span className="text-lg">📄</span>
-          Proposals
+          <FileText size={20} />
+          <span>Proposals</span>
         </Link>
+
         <Link
           href="/clients"
-          className="flex flex-col items-center gap-1 px-4 py-1 text-xs text-gray-600"
+          className="flex flex-col items-center gap-1 px-4 py-1 text-xs text-gray-600 transition-colors hover:text-blue-600"
         >
-          <span className="text-lg">👥</span>
-          Clients
+          <Users size={20} />
+          <span>Clients</span>
         </Link>
       </div>
     </div>
