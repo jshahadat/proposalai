@@ -1,17 +1,21 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { clerkMiddleware } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 
-const isPublicRoute = createRouteMatcher([
-  "/",
-  "/sign-in(.*)",
-  "/sign-up(.*)",
-  "/p/(.*)", // public proposal view
-  "/api/webhooks(.*)", // stripe webhook
-]);
+const publicPaths = ["/", "/sign-in", "/sign-up", "/p/"];
 
-export default clerkMiddleware(async (auth, request) => {
-  if (!isPublicRoute(request)) {
+function isPublic(req: NextRequest) {
+  return publicPaths.some(
+    (path) =>
+      req.nextUrl.pathname === path || req.nextUrl.pathname.startsWith(path),
+  );
+}
+
+export default clerkMiddleware(async (auth, req) => {
+  if (!isPublic(req)) {
     await auth.protect();
   }
+  return NextResponse.next();
 });
 
 export const config = {
